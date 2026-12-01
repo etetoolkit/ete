@@ -253,7 +253,7 @@ SVG_COLORS = {
     "darkolivegreen",  #        556B2F  8510747
     "mediumaquamarine", #       66CDAA  102205170
     "darkseagreen",    #        8FBC8F  143188143
-    "lightseagreen"    #        20B2AA  32178170
+    "lightseagreen",   #        20B2AA  32178170
     "darkcyan",        #        008B8B  0139139
     "teal",            #        008080  0128128
     "aqua",            #        00FFFF  0255255
