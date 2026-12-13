@@ -274,9 +274,9 @@ class TextFace(Face):
         font = QFont(self.ftype, self.fsize)
         font.setBold(self.bold)
         if self.fstyle == "italic":
-            font.setStyle(QFont.StyleItalic)
+            font.setStyle(QFont.Style.StyleItalic)
         elif self.fstyle == "oblique":
-            font.setStyle(QFont.StyleOblique)
+            font.setStyle(QFont.Style.StyleOblique)
         return font
 
     def _height(self):

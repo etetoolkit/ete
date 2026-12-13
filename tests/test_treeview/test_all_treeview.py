@@ -2,6 +2,7 @@ import unittest
 import sys
 import os
 import random
+import tempfile
 
 ETEPATH = os.path.abspath(os.path.split(os.path.realpath(__file__))[0]+'/../')
 sys.path.insert(0, ETEPATH)
@@ -25,6 +26,16 @@ except ImportError:  # when run with unittest or pytest
 CONT = 0
 class Test_Core_Treeview(unittest.TestCase):
     """ Tests tree basics. """
+    def test_text_face_styles(self):
+        for fstyle in ['normal', 'italic', 'oblique']:
+            t = Tree('(a,b);')
+            for leaf in t:
+                leaf.add_face(TextFace('text', fstyle=fstyle), 0)
+            with tempfile.TemporaryDirectory() as tmpdir:
+                path = os.path.join(tmpdir, 'tree.png')
+                t.render(path)
+                self.assertTrue(os.path.getsize(path) > 0)
+
     def test_renderer(self):
 
         main_tree = Tree()
