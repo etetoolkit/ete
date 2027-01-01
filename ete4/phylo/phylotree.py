@@ -547,7 +547,7 @@ class PhyloTree(Tree):
             n2species = t.get_cached_content(prop)
             for node in n2content:
                 sp_subtotal = sum([len(n2species[_ch]) for _ch in node.children])
-                if len(n2species[node]) > 1 and len(n2species[node]) != sp_subtotal:
+                if sp_subtotal > len(n2species[node]):
                     node.props['evoltype'] = 'D'
 
         sp_trees = get_subtrees(t, properties=map_properties, newick_only=newick_only)

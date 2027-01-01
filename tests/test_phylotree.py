@@ -1,6 +1,6 @@
 import unittest
 
-from ete4 import PhyloTree, SeqGroup
+from ete4 import PhyloTree, SeqGroup, Tree
 from . import datasets as ds
 
 # Tree used by the tests.
@@ -347,6 +347,34 @@ class Test_phylo_module(unittest.TestCase):
         # Check get species functions
         self.assertEqual(t.get_species(), set(sp2age.keys()))
         self.assertEqual(set([sp for sp in t.iter_species()]), set(sp2age.keys()))
+
+    def test_treeko_adjacent_duplication(self):
+        # Both copies of A are sisters, but each speciation subtree should
+        # contain A only once (and retain the topology of the reference).
+        source = PhyloTree("((A,A),(B,C));")
+        reference = Tree("(A,(B,C));")
+        result = source.compare(reference, has_duplications=True)
+        self.assertEqual(result["source_subtrees"], 2)
+        self.assertEqual(result["effective_tree_size"], 3)
+        self.assertEqual(result["rf"], 0)
+        self.assertEqual(result["max_rf"], 2)
+        self.assertEqual(result["treeko_dist"], 0)
+
+    def test_get_speciation_trees_single_species_duplication(self):
+        tree = PhyloTree("((A_1,A_2),(B_1,C_1));",
+                         sp_naming_function=lambda name: name.split("_")[0])
+        ntrees, ndups, subtrees = tree.get_speciation_trees()
+        self.assertEqual((ntrees, ndups), (2, 1))
+        self.assertCountEqual(
+            [frozenset(subtree.leaf_names()) for subtree in subtrees],
+            [frozenset(["A_1", "B_1", "C_1"]),
+             frozenset(["A_2", "B_1", "C_1"])])
+
+    def test_get_speciation_trees_no_duplication(self):
+        tree = PhyloTree("((A,B),C);")
+        ntrees, ndups, subtrees = tree.get_speciation_trees(prop="name")
+        self.assertEqual((ntrees, ndups), (1, 0))
+        self.assertEqual(set(next(subtrees).leaf_names()), {"A", "B", "C"})
 
     def test_collapse(self):
         t = PhyloTree('((Dme_001,Dme_002),(((Cfa_001,Mms_001),((((Hsa_001,Hsa_001),Ptr_001),Mmu_001),((Hsa_004,Ptr_004),Mmu_004))),(Ptr_002,(Hsa_002,Mmu_002))));',
